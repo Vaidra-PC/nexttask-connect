@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect to Next Task</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg: #f6f7f9; --card: #fff; --ink: #15181d; --muted: #5d6573; --line: #dfe3e8; --accent: #1f8a4c; --accent-ink: #fff; --err: #b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1113; --card: #181b1f; --ink: #eef0f3; --muted: #9aa3ae; --line: #2a2f35; --accent: #34b56a; --accent-ink: #06140b; --err: #ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px; }
+  main { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p { margin: 0 0 16px; color: var(--muted); }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+  input { width: 100%; padding: 11px 12px; font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 10px; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { width: 100%; padding: 12px; font: inherit; font-weight: 600; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; margin-top: 10px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); margin-top: 20px; }
+  button:disabled { opacity: .6; cursor: default; }
+  ul { margin: 0 0 8px; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .who { font-size: 14px; color: var(--muted); margin-top: 18px; }
+  .who a { color: inherit; }
+  .err { color: var(--err); font-size: 14px; margin-top: 12px; min-height: 1em; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-ink)"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </div>
+
+  <section id="loading"><h1>Connecting…</h1><p>One moment.</p></section>
+
+  <form id="signin" hidden>
+    <h1>Sign in to Next Task</h1>
+    <p>Use the same email and password as the Next Task app.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in</button>
+    <div class="err" id="signinErr" role="alert"></div>
+  </form>
+
+  <section id="consent" hidden>
+    <h1 id="title">Connect Claude?</h1>
+    <p><strong id="client">Claude</strong> is asking to:</p>
+    <ul>
+      <li>Read your task list and day-by-day history</li>
+      <li>Suggest changes to your list, which it applies only after you say yes in the chat</li>
+      <li>See lists that others have shared with you</li>
+    </ul>
+    <button class="primary" id="allow">Allow</button>
+    <button id="deny">Don't allow</button>
+    <div class="who">Signed in as <span id="me"></span> · <a href="#" id="switch">use another account</a></div>
+    <div class="err" id="consentErr" role="alert"></div>
+  </section>
+
+  <section id="problem" hidden>
+    <h1>Can't connect</h1>
+    <p id="problemText"></p>
+  </section>
+</main>
+
+<script type="module">
+  // This page holds no data and no secrets. The key below is Supabase's public "publishable" key;
+  // what each person can see is enforced by the database itself. Your email and password go
+  // straight from this page to Supabase over HTTPS and are never stored here.
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const supabase = createClient("https://httjuyjwkkjjpkwdefqn.supabase.co", "sb_publishable_le74I-mp46ljVTyoh6U9dw_q9g-K1By");
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => { for (const s of ["loading", "signin", "consent", "problem"]) $(s).hidden = s !== id; };
+  const problem = (text) => { $("problemText").textContent = text; show("problem"); };
+  const authId = new URLSearchParams(location.search).get("authorization_id");
+
+  async function start() {
+    if (!authId) return problem("This page opens from Claude when you add the Next Task connector. Start from there.");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { show("signin"); $("email").focus(); return; }
+    const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authId);
+    if (error) return problem("This sign-in link has expired or was already used. Go back to Claude and try connecting again.");
+    if (!data.authorization_id && data.redirect_url) { location.href = data.redirect_url; return; } // already allowed before
+    $("client").textContent = data.client?.name || "Claude";
+    $("title").textContent = `Connect ${data.client?.name || "Claude"}?`;
+    $("me").textContent = user.email;
+    show("consent");
+  }
+
+  $("signin").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true; $("signinErr").textContent = "";
+    const { error } = await supabase.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+    btn.disabled = false;
+    if (error) { $("signinErr").textContent = "That email and password didn't match."; return; }
+    $("password").value = "";
+    start();
+  });
+
+  async function decide(approve) {
+    $("allow").disabled = $("deny").disabled = true; $("consentErr").textContent = "";
+    const { data, error } = approve
+      ? await supabase.auth.oauth.approveAuthorization(authId)
+      : await supabase.auth.oauth.denyAuthorization(authId);
+    if (error || !data?.redirect_url) {
+      $("allow").disabled = $("deny").disabled = false;
+      $("consentErr").textContent = "Something went wrong. Go back to Claude and try connecting again.";
+      return;
+    }
+    location.href = data.redirect_url;
+  }
+  $("allow").addEventListener("click", () => decide(true));
+  $("deny").addEventListener("click", () => decide(false));
+  $("switch").addEventListener("click", async (e) => { e.preventDefault(); await supabase.auth.signOut(); show("signin"); });
+
+  start().catch(() => problem("Couldn't reach Next Task. Check your connection and refresh this page."));
+</script>
+</body>
+</html>
