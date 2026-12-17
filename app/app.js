@@ -35,6 +35,7 @@ async function syncNow() {
     if (/HTTP 40[01]/.test(db.lastError) && /refresh|invalid/i.test(db.lastError)) { C.wipe(); db = C.load(); authErr = "Please sign in again."; }
   }
   syncing = false;
+  if (db.auth && (!db.local.access || Date.now() - (db.local.access.checked || 0) > 10 * 60 * 1000)) await C.loadPlan(db);
   C.save(db);
   render();
 }
@@ -219,7 +220,7 @@ function renderToday() {
   const main = a.filter((t) => !(t.optional && !t.starred)), opt = a.filter((t) => t.optional && !t.starred);
   const optDone = opt.filter((t) => C.complete(t, C.status(db, t, done))).length;
   const collapsed = localStorage.getItem("nt.optCollapsed") === "1";
-  let h = bannerCard() + reviewCard();
+  let h = bannerCard() + trialCard() + reviewCard();
   if (db.settings.top_line) h += `<div class="muted" style="margin:14px 4px 0">${esc(db.settings.top_line)}</div>`;
   h += roughCard() + nextCard() + scoreCard();
   h += `<h3>Today's list</h3><div class="muted" style="margin:0 4px">Tap ○ to tick or untick. Tap ⋯ for Do this next, Skip and more.</div>`;
@@ -315,13 +316,18 @@ function renderTasks() {
     <label class="f" for="bottomLine">Line at the bottom of Today</label><input type="text" id="bottomLine" value="${esc(db.settings.bottom_line || C.DEFAULT_BOTTOM)}" maxlength="140">
     <button class="btn-ink" id="saveSettings">Save settings</button></div>`;
 
-  const ps = db.local.plan_status;
-  const planLine = ps && ["trialing", "active", "past_due"].includes(ps.status)
-    ? `${ps.status === "trialing" ? "Free trial" : ps.plan === "monthly" ? "Monthly plan" : "Yearly plan"}${ps.current_period_end ? ` · ${ps.cancel_at_period_end ? "ends" : "renews"} ${new Date(ps.current_period_end).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}` : ""}`
-    : "Free beta: everything's included until paid plans open on 1 January.";
+  const ps = db.local.plan_status, live = C.livePlan(db), left = C.trialLeft(db);
+  const when = (d) => new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  const planLine = ps && ps.source === "gift" && live ? "Free premium, on the house."
+    : live ? `${ps.status === "trialing" ? "Free trial" : ps.plan === "monthly" ? "Monthly plan" : ps.plan === "founding" ? "Founding member" : "Yearly plan"}${ps.current_period_end ? ` · ${ps.cancel_at_period_end ? "ends" : ps.status === "trialing" ? "first payment" : "renews"} ${when(ps.current_period_end)}` : ""}`
+    : Date.now() < C.LAUNCH ? "Free beta: everything's included. Your free week starts when paid plans open on 1 January."
+    : left !== null && left > 0 ? `Free week: ${left} day${left === 1 ? "" : "s"} left.`
+    : "Free beta: everything's included.";
   h += `<h3>Your plan</h3><div class="card"><div style="font-weight:600">${esc(planLine)}</div>
-    ${ps && ps.status ? '<button class="btn-ink" id="managePlan">Manage plan</button>' : `<div class="row2"><button data-plan="monthly">A$9.99 / month</button><button data-plan="yearly">A$69.99 / year</button></div>
-    <div class="row2"><button data-plan="founding">Founding member: A$49.99 first year</button></div><div class="muted small" style="margin-top:8px">7-day free trial. Cancel any time. <a href="../terms" target="_blank" rel="noopener">Terms</a></div>`}</div>`;
+    ${ps && ps.source === "stripe" && ps.status ? '<button class="btn-ink" id="managePlan">Manage plan</button>'
+      : ps && ps.source === "gift" ? ""
+      : `<div class="row2"><button data-plan="monthly">A$9.99 / month</button><button data-plan="yearly">A$69.99 / year</button></div>
+    <div class="row2"><button data-plan="founding">Founding member: A$49.99 first year</button></div><div class="muted small" style="margin-top:8px">Your free days carry over. Cancel any time. <a href="../terms" target="_blank" rel="noopener">Terms</a></div>`}</div>`;
   h += `<h3>Account</h3><div class="card"><div>${esc(db.auth.email)}</div><div class="muted">Signed in. Your list and ticks sync with your phone.</div>
     <div class="row2"><button id="signout">Sign out</button><button id="delete" style="color:var(--red-text)">Delete account</button></div>
     <div class="muted small" style="margin-top:10px"><a href="../privacy" target="_blank" rel="noopener">Privacy</a> · Help: <a href="mailto:support@getnexttask.com">support@getnexttask.com</a></div></div>`;
@@ -476,11 +482,51 @@ function renderReview() {
   return h;
 }
 
+// ---------- paywall ----------
+
+function planButtons() {
+  const jan = Date.now() < Date.parse("2027-02-01T00:00:00+11:00");
+  return `<div class="card plan-pick"><div class="pill gold" style="display:inline-block">BEST VALUE</div>
+      <div style="font-weight:700;font-size:20px;margin-top:8px">Yearly · A$69.99</div><div class="muted">About A$5.83 a month.</div>
+      <button class="btn-done" data-plan="yearly">Choose yearly</button></div>
+    ${jan ? `<div class="card plan-pick"><div style="font-weight:700;font-size:20px">Founding member · A$49.99</div><div class="muted">Your first year, January only. Then A$69.99 a year.</div>
+      <button class="btn-ink" data-plan="founding">Become a founding member</button></div>` : ""}
+    <div class="card plan-pick"><div style="font-weight:700;font-size:20px">Monthly · A$9.99</div><div class="muted">Cancel any time.</div>
+      <button class="btn-ink" data-plan="monthly">Choose monthly</button></div>
+    <div class="muted small" style="margin:8px 4px">Prices in Australian dollars, GST included for Australian customers. Plans renew until you cancel. <a href="../terms" target="_blank" rel="noopener">Terms</a></div>`;
+}
+
+function renderPaywall() {
+  const a = db.local.access || {};
+  const failed = ["past_due", "unpaid", "incomplete"].includes(a.status);
+  const had = a.status && !failed;
+  let h = `<div style="margin:22px 4px 6px"><h2 style="margin:0">${failed ? "Your last payment didn't go through" : had ? "Your plan has ended" : "Your free week is over"}</h2>
+    <p class="muted" style="margin:8px 0 0">Your list and history are saved. ${failed ? "Update your card to keep going." : "Pick a plan to carry on right where you left off."}</p></div>`;
+  if (failed) h += `<div class="card"><button class="btn-done" id="managePlan">Update card</button></div>`;
+  else h += planButtons();
+  h += `<div class="card"><div class="muted">Already paid on another device?</div><button class="btn-ink" id="refreshAccess">Check again</button></div>`;
+  h += `<h3>Account</h3><div class="card"><div>${esc(db.auth.email)}</div>
+    <div class="row2"><button id="signout">Sign out</button><button id="delete" style="color:var(--red-text)">Delete account</button></div>
+    <div class="muted small" style="margin-top:10px">Help: <a href="mailto:support@getnexttask.com">support@getnexttask.com</a></div></div>`;
+  return h;
+}
+
+/** Free week reminder on Today: quiet until the last 3 days. */
+function trialCard() {
+  const left = C.trialLeft(db);
+  if (left === null) return "";
+  if (Date.now() < C.LAUNCH) return "";
+  if (left > 3) return "";
+  return `<div class="card"><span class="pill gold">FREE WEEK</span><div style="font-weight:600;margin-top:10px">${left <= 1 ? "Last day of your free week" : `${left} days left in your free week`}</div>
+    <div class="muted">Pick a plan to keep your list, coach and history going.</div><div class="row2"><button id="seePlans">See plans</button></div></div>`;
+}
+
 // ---------- render ----------
 
 function render() {
   closeMenu();
   if (!db.auth) return renderAuth();
+  if (C.locked(db)) { root.innerHTML = head() + renderPaywall(); wire(); return; }
   if (tab === "review" && !C.reviewOpen(db)) tab = "today";
   if (tab === "review") {
     root.innerHTML = renderReview();
@@ -538,6 +584,8 @@ function wire() {
     try { const r = await C.billing(db, { action: "checkout", plan: b.dataset.plan }); if (r && r.url) location.href = r.url; }
     catch (e) { alert(/not_open/.test(e.message) ? "Paid plans open on 1 January. Until then, everything is free." : /founding_closed/.test(e.message) ? "The founding member offer has ended." : "Couldn't open checkout. Try again in a minute."); render(); }
   });
+  on("seePlans", () => { tab = "tasks"; render(); setTimeout(() => { const el = document.querySelector("[data-plan]"); if (el) el.scrollIntoView({ block: "center" }); }, 50); });
+  on("refreshAccess", async () => { await C.loadPlan(db); C.save(db); render(); if (C.locked(db)) snack("No plan found for this account yet."); });
   on("managePlan", async () => {
     try { const r = await C.billing(db, { action: "portal" }); if (r && r.url) location.href = r.url; }
     catch { alert("Couldn't open your plan settings. Try again in a minute, or email support@getnexttask.com."); }
@@ -574,7 +622,12 @@ async function startWantedPlan() {
 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { sheet.hidden = true; sheet.innerHTML = ""; } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
-if (/[?&]paid=1/.test(location.search)) { snack("Thanks! Your plan is set up."); history.replaceState(null, "", location.pathname); }
+if (/[?&]paid=1/.test(location.search)) {
+  snack("Thanks! Your plan is set up.");
+  history.replaceState(null, "", location.pathname);
+  // Stripe tells the server a moment after checkout: look again a few times.
+  [2000, 6000, 15000].forEach((ms) => setTimeout(async () => { if (db.auth) { await C.loadPlan(db); C.save(db); render(); } }, ms));
+}
 render();
 syncNow().then(() => db.auth && (wantedPlan() ? startWantedPlan() : C.loadPlan(db).then(() => { C.save(db); if (tab === "tasks") render(); })));
 setInterval(() => { if (!document.hidden) syncNow(); }, 120000);

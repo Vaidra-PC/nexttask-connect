@@ -803,15 +803,45 @@ export function skipReview(db) {
   delete db.local.plan;
 }
 
-// ---------- plan (payments open 1 January; until then everyone has full access) ----------
+// ---------- plan: 7 free days from sign-up (the beta's start at launch), then a paid plan ----------
 
+export const LAUNCH = Date.parse("2027-01-01T00:00:00+11:00");
+const LIVE = ["trialing", "active", "past_due"];
+
+/** Asks the server what this account may use: {access, trial_ends, status, plan, source, period_end, cancelling}. */
 export async function loadPlan(db) {
   try {
     const tok = await token(db);
-    const rows = await http("GET", `/rest/v1/subscriptions?select=status,plan,current_period_end,cancel_at_period_end&user_id=eq.${db.auth.uid}`, tok);
-    db.local.plan_status = rows && rows[0] ? rows[0] : null;
-  } catch { db.local.plan_status = undefined; } // table not there yet: payments aren't switched on
+    const a = await http("POST", "/rest/v1/rpc/my_access", tok, {});
+    if (a && typeof a.access === "boolean") {
+      db.local.access = { ...a, checked: Date.now() };
+      db.local.plan_status = a.status ? { status: a.status, plan: a.plan, source: a.source, current_period_end: a.period_end, cancel_at_period_end: a.cancelling } : null;
+    }
+  } catch { /* offline, or payments not set up yet: keep what we had (and never lock on a guess) */ }
   return db.local.plan_status;
+}
+
+/** A plan that's running now: paid, in a paid trial, a gift, or 3 days' grace after a failed payment. */
+export function livePlan(db) {
+  const a = db.local.access;
+  if (!a || !LIVE.includes(a.status)) return false;
+  return !a.period_end || Date.parse(a.period_end) + 3 * 864e5 > Date.now();
+}
+
+/** Days left in the free week (null when it doesn't apply). */
+export function trialLeft(db) {
+  const a = db.local.access;
+  if (!a || !a.trial_ends || livePlan(db)) return null;
+  return Math.ceil((Date.parse(a.trial_ends) - Date.now()) / 864e5);
+}
+
+/** True once the free week is over with no plan. Unknown (never checked) is never locked. */
+export function locked(db) {
+  const a = db.local.access;
+  if (!a) return false;
+  if (livePlan(db)) return false;
+  if (a.trial_ends && Date.parse(a.trial_ends) > Date.now()) return false;
+  return true;
 }
 
 export async function billing(db, body) {
