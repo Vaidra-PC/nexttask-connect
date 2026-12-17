@@ -802,3 +802,18 @@ export function skipReview(db) {
   delete db.local.reviewForced;
   delete db.local.plan;
 }
+
+// ---------- plan (payments open 1 January; until then everyone has full access) ----------
+
+export async function loadPlan(db) {
+  try {
+    const tok = await token(db);
+    const rows = await http("GET", `/rest/v1/subscriptions?select=status,plan,current_period_end,cancel_at_period_end&user_id=eq.${db.auth.uid}`, tok);
+    db.local.plan_status = rows && rows[0] ? rows[0] : null;
+  } catch { db.local.plan_status = undefined; } // table not there yet: payments aren't switched on
+  return db.local.plan_status;
+}
+
+export async function billing(db, body) {
+  return callFunction(db, "billing", body);
+}

@@ -305,6 +305,13 @@ function renderTasks() {
     <label class="f" for="bottomLine">Line at the bottom of Today</label><input type="text" id="bottomLine" value="${esc(db.settings.bottom_line || C.DEFAULT_BOTTOM)}" maxlength="140">
     <button class="btn-ink" id="saveSettings">Save settings</button></div>`;
 
+  const ps = db.local.plan_status;
+  const planLine = ps && ["trialing", "active", "past_due"].includes(ps.status)
+    ? `${ps.status === "trialing" ? "Free trial" : ps.plan === "monthly" ? "Monthly plan" : "Yearly plan"}${ps.current_period_end ? ` · ${ps.cancel_at_period_end ? "ends" : "renews"} ${new Date(ps.current_period_end).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}` : ""}`
+    : "Free beta: everything's included until paid plans open on 1 January.";
+  h += `<h3>Your plan</h3><div class="card"><div style="font-weight:600">${esc(planLine)}</div>
+    ${ps && ps.status ? '<button class="btn-ink" id="managePlan">Manage plan</button>' : `<div class="row2"><button data-plan="monthly">A$9.99 / month</button><button data-plan="yearly">A$69.99 / year</button></div>
+    <div class="row2"><button data-plan="founding">Founding member: A$49.99 first year</button></div><div class="muted small" style="margin-top:8px">7-day free trial. Cancel any time. <a href="../terms" target="_blank" rel="noopener">Terms</a></div>`}</div>`;
   h += `<h3>Account</h3><div class="card"><div>${esc(db.auth.email)}</div><div class="muted">Signed in. Your list and ticks sync with your phone.</div>
     <div class="row2"><button id="signout">Sign out</button><button id="delete" style="color:var(--red-text)">Delete account</button></div>
     <div class="muted small" style="margin-top:10px"><a href="../privacy" target="_blank" rel="noopener">Privacy</a> · Help: <a href="mailto:support@getnexttask.com">support@getnexttask.com</a></div></div>`;
@@ -515,6 +522,16 @@ function wire() {
     try { await C.callFunction(db, "delete-account", {}); C.wipe(); db = C.load(); authMode = "signin"; authMsg = "Your account has been deleted."; render(); }
     catch (e) { alert("Couldn't delete the account. Email support@getnexttask.com and we'll do it within 7 days."); }
   });
+  // Plan
+  root.querySelectorAll("[data-plan]").forEach((b) => b.onclick = async () => {
+    b.textContent = "Opening checkout…";
+    try { const r = await C.billing(db, { action: "checkout", plan: b.dataset.plan }); if (r && r.url) location.href = r.url; }
+    catch (e) { alert(/not_open/.test(e.message) ? "Paid plans open on 1 January. Until then, everything is free." : /founding_closed/.test(e.message) ? "The founding member offer has ended." : "Couldn't open checkout. Try again in a minute."); render(); }
+  });
+  on("managePlan", async () => {
+    try { const r = await C.billing(db, { action: "portal" }); if (r && r.url) location.href = r.url; }
+    catch { alert("Couldn't open your plan settings. Try again in a minute, or email support@getnexttask.com."); }
+  });
   // History
   on("expAll", () => download(C.firstDay(db), C.today(db)));
   on("expRange", () => { const f = $("from").value, t = $("to").value; if (!f || !t || t < f) return alert("Pick a start date before the end date."); download(f, t); });
@@ -531,7 +548,8 @@ function wire() {
 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { sheet.hidden = true; sheet.innerHTML = ""; } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
+if (/[?&]paid=1/.test(location.search)) { snack("Thanks! Your plan is set up."); history.replaceState(null, "", location.pathname); }
 render();
-syncNow();
+syncNow().then(() => db.auth && C.loadPlan(db).then(() => { C.save(db); if (tab === "tasks") render(); }));
 setInterval(() => { if (!document.hidden) syncNow(); }, 120000);
 setInterval(() => { if (!document.hidden && sheet.hidden && !document.querySelector(".menu") && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) render(); }, 60000);
