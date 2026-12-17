@@ -571,11 +571,14 @@ function starters() {
 
 // ---------- rough day (this browser only, off when the day resets) ----------
 
-export const rough = (db) => db.local.rough === today(db);
+// Rough day and "review done" live in the list's settings, so the phone and the web agree.
+const roughDays = (db) => (db.settings.rough_days || "").split(",").filter(Boolean);
+export const rough = (db) => db.settings.rough_day === today(db);
 export function setRough(db, on) {
-  const days = new Set(db.local.roughDays || []);
-  if (on) { db.local.rough = today(db); days.add(today(db)); } else { delete db.local.rough; days.delete(today(db)); }
-  db.local.roughDays = [...days].sort().slice(-60);
+  const days = new Set(roughDays(db));
+  if (on) days.add(today(db)); else days.delete(today(db));
+  saveSettings(db, { rough_day: on ? today(db) : "", rough_days: [...days].sort().slice(-60).join(",") });
+  db.local.pushSummary = on ? "Rough day on" : "Rough day off";
 }
 const fullToday = (db) => (db.local.full && db.local.full[today(db)]) || [];
 export function setFull(db, id) { db.local.full = { [today(db)]: [...new Set([...fullToday(db), id])] }; }
@@ -639,13 +642,13 @@ function activeDays(db, from, to) {
 export function reviewOpen(db) {
   if (!coachOn(db) || !db.auth) return false;
   const r = reviewDate(db);
-  if (r === db.local.reviewDone) return false;
+  if (r === db.settings.review_done) return false;
   if (db.local.reviewForced === r) return true;
   return activeDays(db, daysAgo(db, windowDays(db)), daysAgo(db, 1)) >= 3;
 }
 
 export function reviewNow(db) {
-  delete db.local.reviewDone;
+  if (db.settings.review_done === reviewDate(db)) saveSettings(db, { review_done: "" });
   db.local.reviewForced = reviewDate(db);
   delete db.local.plan;
 }
@@ -714,7 +717,7 @@ export function rulesPlan(db) {
   }
   const best = rows.filter((s) => s.rate >= 0.8 && !s.t.role).sort((a, b) => (a.t.starred !== b.t.starred ? (a.t.starred ? -1 : 1) : b.rate - a.rate));
   for (const s of best.slice(0, 2)) p.highlights.push(`${s.t.starred ? "★ " : ""}${s.t.title}: ${s.done} of ${s.onList} days${s.usual >= 0 && s.usual < 1260 ? `, usually by ${clock(s.usual)}` : ""}.`);
-  const rough = (db.local.roughDays || []).filter((d) => d >= from && d <= to).length;
+  const rough = roughDays(db).filter((d) => d >= from && d <= to).length;
   if (rough) p.highlights.push(`You used rough day ${rough} ${rough === 1 ? "time" : "times"}. Your streaks stayed safe.`);
   p.summary = p.total ? `${p.done} of ${p.total} required tasks done over the last ${n} days.` : `Here's how the last ${n} days went.`;
   return p;
@@ -736,7 +739,7 @@ function coachRequest(db, base) {
     done_days: [...s.doneDays].sort().map((i) => D[i]), missed_days: [...s.missedDays].sort().map((i) => D[i]),
     ...(s.t.role ? { early_late: "sleep tracking tick: don't change it" } : {}),
   }));
-  const rough = (db.local.roughDays || []).filter((d) => d >= from && d <= to).length;
+  const rough = roughDays(db).filter((d) => d >= from && d <= to).length;
   return { kind: late(db) ? "catchup" : "weekly", period: base.period, days_in_period: n, tasks, days: base.scores, rough_days: rough,
     last_plan: (db.local.lastKept || []), rule_plan: base.changes.map(({ keep, ...c }) => c) };
 }
@@ -786,14 +789,16 @@ export function keepPlan(db, p) {
   }
   if (kept.length) saveList(db, list, "Weekly review: " + kept.join("; "));
   db.local.lastKept = kept;
-  db.local.reviewDone = reviewDate(db);
+  saveSettings(db, { review_done: reviewDate(db) });
+  db.local.pushSummary = kept.length ? "Weekly review: " + kept.join("; ") : "Weekly review done";
   delete db.local.reviewForced;
   delete db.local.plan;
   return kept.length;
 }
 
 export function skipReview(db) {
-  db.local.reviewDone = reviewDate(db);
+  saveSettings(db, { review_done: reviewDate(db) });
+  db.local.pushSummary = "Weekly review done";
   delete db.local.reviewForced;
   delete db.local.plan;
 }
