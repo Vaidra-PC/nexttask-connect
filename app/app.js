@@ -7,6 +7,12 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const LOGO = `<svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="28" fill="#E4002B"/><path d="M30,55 L46,71 L78,37" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 let db = C.load();
+const PLAN_NAMES = { monthly: "the monthly plan", yearly: "the yearly plan", founding: "the founding member offer" };
+const wantedPlan = () => { try { return localStorage.getItem("nexttask.wantPlan") || ""; } catch { return ""; } };
+{ // pricing buttons on getnexttask.com link to /app/?plan=…; remember it through sign-in
+  const p = new URLSearchParams(location.search).get("plan");
+  if (PLAN_NAMES[p]) { try { localStorage.setItem("nexttask.wantPlan", p); } catch { /* private mode */ } history.replaceState(null, "", location.pathname); }
+}
 let tab = "today", authMode = "signin", authMsg = "", authErr = "", busy = false, waitingCoach = false, skipCoachWait = false;
 let snackTimer = 0, syncTimer = 0, syncing = false;
 
@@ -78,6 +84,8 @@ function act(id, action) {
 
 function renderAuth() {
   let body = "";
+  const want = PLAN_NAMES[wantedPlan()];
+  const wantNote = want ? `<div class="card" style="border:2px solid var(--ink)"><b>Next: ${want}.</b> <span class="muted">${authMode === "signup" ? "Create your account" : "Sign in"} and we'll take you straight there.</span></div>` : "";
   if (authMode === "signin") {
     body = `<h1 class="display">Sign in</h1><p class="muted">Use the same email and password as the Next Task app on your phone.</p>
       <div class="card"><label class="f" for="email">Email</label><input id="email" type="email" autocomplete="username">
@@ -98,6 +106,7 @@ function renderAuth() {
       <button class="btn-done" id="go">${busy ? "Sending…" : "Send the link"}</button>
       <div class="center"><button class="link" id="toSignin">Back to sign in</button></div></div>`;
   }
+  if (wantNote && authMode !== "forgot") body = body.replace('<div class="card">', wantNote + '<div class="card">');
   root.innerHTML = head() + body + (authMsg ? `<div class="card">${esc(authMsg)}</div>` : "") + (authErr ? `<p class="err" role="alert">${esc(authErr)}</p>` : "");
   const to = (m) => () => { authMode = m; authErr = ""; authMsg = ""; render(); };
   for (const [id, m] of [["toSignup", "signup"], ["toForgot", "forgot"], ["toSignin", "signin"]]) { const b = document.getElementById(id); if (b) b.onclick = to(m); }
@@ -119,6 +128,7 @@ function renderAuth() {
         C.save(db);
         busy = false;
         await syncNow();
+        startWantedPlan();
         return;
       } else if (authMode === "signup") {
         const r = await C.signUp(email, pw);
@@ -544,12 +554,28 @@ function wire() {
   on("later", () => { if (C.late(db)) C.skipReview(db); tab = "today"; commit(); scrollTo(0, 0); });
 }
 
+/** If the person came from a pricing button on the site, open that plan's checkout once they're signed in. */
+async function startWantedPlan() {
+  const want = wantedPlan();
+  if (!want || !db.auth) return;
+  try { localStorage.removeItem("nexttask.wantPlan"); } catch { /* ignore */ }
+  const ps = await C.loadPlan(db);
+  if (ps && ["trialing", "active", "past_due"].includes(ps.status)) { tab = "tasks"; render(); return snack("You already have a plan. Manage it under Your plan."); }
+  let st = null;
+  try { st = await C.billing(db, { action: "status" }); } catch { /* not set up yet */ }
+  if (!st || !st.open) { tab = "tasks"; render(); return snack("Paid plans open on 1 January. Until then, everything is free."); }
+  try { const r = await C.billing(db, { action: "checkout", plan: want }); if (r && r.url) location.href = r.url; }
+  catch (e) {
+    snack(/not_open/.test(e.message) ? "Paid plans open on 1 January. Until then, everything is free." : /founding_closed/.test(e.message) ? "The founding member offer has ended." : "Couldn't open checkout. Try again from Tasks → Your plan.");
+  }
+}
+
 // ---------- start ----------
 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { sheet.hidden = true; sheet.innerHTML = ""; } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
 if (/[?&]paid=1/.test(location.search)) { snack("Thanks! Your plan is set up."); history.replaceState(null, "", location.pathname); }
 render();
-syncNow().then(() => db.auth && C.loadPlan(db).then(() => { C.save(db); if (tab === "tasks") render(); }));
+syncNow().then(() => db.auth && (wantedPlan() ? startWantedPlan() : C.loadPlan(db).then(() => { C.save(db); if (tab === "tasks") render(); })));
 setInterval(() => { if (!document.hidden) syncNow(); }, 120000);
 setInterval(() => { if (!document.hidden && sheet.hidden && !document.querySelector(".menu") && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) render(); }, 60000);

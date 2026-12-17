@@ -90,21 +90,25 @@
         <h3>Monthly</h3>
         <div class="price">A$9.99<span>/month</span></div>
         <p>Everything in Next Task, including the weekly AI coach.</p>
+        <a class="btn plan-btn ghost" href="/app/?plan=monthly" data-plan="monthly">Start free trial</a>
       </div>
       <div class="plan best">
         <span class="tag">Save 42%</span>
         <h3>Yearly</h3>
         <div class="price">A$69.99<span>/year</span></div>
         <p>The same, for about A$5.83 a month.</p>
+        <a class="btn plan-btn" href="/app/?plan=yearly" data-plan="yearly">Start free trial</a>
       </div>
       <div class="plan founding">
         <span class="tag gold">January only</span>
         <h3>Founding member</h3>
         <div class="price">A$49.99<span>/first year</span></div>
         <p>Join in January 2027 and your first year is A$49.99. Thanks for being early.</p>
+        <a class="btn plan-btn gold" href="/app/?plan=founding" data-plan="founding">Become a founding member</a>
+        <p class="small" id="foundingLeft" hidden></p>
       </div>
     </div>
-    <p class="center note">Next Task is free until paid plans open on 1 January 2027. Prices are in Australian dollars.</p>
+    <p class="center note" id="pricingNote">Next Task is free until paid plans open on 1 January 2027. Prices are in Australian dollars, GST included for Australian customers.</p>
   </section>
 
   <section id="get">
@@ -151,5 +155,26 @@
     <p>&copy; 2026 Vaidra Pty Ltd, Australia.</p>
   </div>
 </footer>
+<script>
+// Pricing buttons: before plans open they lead to the free app; once open, straight to a 7-day trial.
+(async () => {
+  const left = document.getElementById("foundingLeft"), note = document.getElementById("pricingNote");
+  const days = (d) => Math.ceil((new Date(d + "T23:59:59+11:00") - Date.now()) / 864e5);
+  let s = null;
+  try {
+    const r = await fetch("https://httjuyjwkkjjpkwdefqn.supabase.co/functions/v1/billing", {
+      method: "POST", headers: { apikey: "sb_publishable_le74I-mp46ljVTyoh6U9dw_q9g-K1By", "Content-Type": "application/json" }, body: '{"action":"status"}' });
+    if (r.ok) s = await r.json();
+  } catch { /* offline or not deployed yet: keep the defaults */ }
+  const open = s && s.open, until = (s && s.founding_until) || "2027-01-31", n = days(until);
+  if (!open) {
+    document.querySelectorAll(".plan-btn").forEach((a) => { a.textContent = a.dataset.plan === "founding" ? "Try free, join from 1 Jan" : "Try it free now"; });
+  } else {
+    note.textContent = "7 days free, then billed in Australian dollars (GST included for Australian customers). Cancel any time.";
+  }
+  if (n >= 0 && n <= 31) { left.hidden = false; left.textContent = n === 0 ? "Last day for the founding price." : `Founding price ends in ${n} day${n === 1 ? "" : "s"}.`; }
+  if (n < 0) { const f = document.querySelector(".plan.founding"); if (f) f.remove(); }
+})();
+</script>
 </body>
 </html>
