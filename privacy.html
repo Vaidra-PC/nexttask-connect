@@ -20,13 +20,13 @@
 
   <main class="doc">
     <h1>Privacy policy</h1>
-    <p class="meta">Last updated 16 December 2026</p>
+    <p class="meta">Last updated 18 December 2026</p>
 
     <div class="box">
-      <p><strong>The short version.</strong> We collect what the app needs to show you your next task and keep your history: your email, your task list and what you did each day. We don't sell it, we don't show ads, and you can delete all of it from the app at any time.</p>
+      <p><strong>The short version.</strong> We collect what the app needs to show you your next task and keep your history: your email, your task list and what you did each day. To fix bugs and improve the app, we also get crash reports and counts of which features are used, never with your task names, notes or email. We don't sell it, we don't show ads, and you can delete all of it from the app at any time.</p>
     </div>
 
-    <p>Next Task is made by Vaidra Pty Ltd, a company in Australia ("we", "us"). This policy covers the Next Task Android app, the web app and website at getnexttask.com, the Chrome extension and the Next Task connector for AI assistants.</p>
+    <p>Next Task is made by Vaidra Pty Ltd, a company in Australia ("we", "us"). This policy covers the Next Task Android and iPhone apps, the web app and website at getnexttask.com, the Chrome extension and the Next Task connector for AI assistants.</p>
 
     <h2>What we collect</h2>
     <table>
@@ -34,11 +34,12 @@
       <tr><td>Your email address and a password (stored only as a secure hash by our sign-in provider)</td><td>To create your account and sign you in on your devices</td></tr>
       <tr><td>Your task list, its order, starred tasks and earlier versions of the list</td><td>To show you the next task and let you undo changes</td></tr>
       <tr><td>What you did each day: tasks marked done or later, and when</td><td>To keep your history, streaks and progress, and to plan the next week</td></tr>
-      <tr><td>Who you've shared your list with, if you choose to share it</td><td>So that person can see or suggest changes to your list</td></tr>
+      <tr><td>Crash reports: what went wrong in the app, the app version, your device model and system version, and your account's ID number (never your email)</td><td>To find and fix bugs</td></tr>
+      <tr><td>Usage events: which screens you open and actions like ticking a task, turning on rough day or keeping a weekly plan, with your device model, system, language and time zone, and your account's ID number. Never the names of your tasks or your notes</td><td>To see which features help and where the app gets in the way</td></tr>
+      <tr><td>If you buy a plan in the App Store or Google Play: which plan, whether it's active, when it renews, and the store's reference for the purchase</td><td>To unlock your plan on all your devices</td></tr>
       <tr><td>Messages you send us</td><td>To answer you</td></tr>
     </table>
-    <p>If you use the app without an account, your list stays on your phone and we receive none of it.</p>
-    <p>We don't collect your location, contacts, photos or advertising ID, and the app contains no ads or third-party tracking.</p>
+    <p>We don't collect your location, contacts, photos, microphone or advertising ID. Next Task has no ads, and we don't use your information to track you across other companies' apps or websites. Crash reports and usage events never include your email, the names of your tasks or your notes, and we never record your screen.</p>
 
     <h2>Who we share it with</h2>
     <p>We never sell your information. We only share it with the services that run Next Task, and only what each needs:</p>
@@ -47,29 +48,37 @@
       <li><strong>Cloudflare</strong>: runs our domain and forwards email sent to our addresses.</li>
       <li><strong>GitHub Pages</strong>: hosts this website. Like any web host, it sees your IP address when you visit.</li>
       <li><strong>Anthropic</strong>: writes your weekly coach suggestions, if Coach suggestions are on (see below).</li>
+      <li><strong>Sentry</strong>: receives crash reports, stored in the European Union. They carry your account's ID number, never your email, task names or notes.</li>
+      <li><strong>PostHog</strong>: receives usage events, stored in the European Union. Same rule: your account's ID number, never your email, task names or notes.</li>
+      <li><strong>RevenueCat</strong>: checks plans bought in the App Store or Google Play and tells us which plan you have. It knows you by your account's ID number, not your email. Data may be stored in the United States.</li>
       <li><strong>An AI assistant you connect yourself</strong> (for example Claude or ChatGPT): only if you connect it, and only the list and history you allow it to read. That assistant's own privacy policy then applies to what it receives.</li>
-      <li><strong>People you share your list with</strong>: only if you invite them, and you can remove them at any time.</li>
-      <li><strong>Payment providers</strong> (Google Play, Apple or Stripe), when paid plans launch. They handle your payment details; we never see your full card number.</li>
+      <li><strong>Payment providers</strong> (Apple, Google Play or Stripe). They handle your payment details; we never see your full card number.</li>
     </ul>
     <h3>The weekly AI coach</h3>
-    <p>If you have an account and leave Coach suggestions on, once a week (or when you catch up a missed review) the app sends a summary of the last 7 to 14 days to <strong>Anthropic</strong>, the maker of Claude, through our server. The summary contains your task names, how many days each was done, skipped or put off, the usual time you did them, which tasks are starred or optional, your daily scores, how many rough days you used and your average sleep. It does not include your email, your notes or anything that identifies you.</p>
-    <p>Anthropic uses it only to write your weekly suggestions and doesn't use it to train its models. Nothing changes on your list until you keep the plan. You can turn Coach suggestions off at any time in Settings; the app then makes no weekly review.</p>
+    <p>If you have an account and leave Coach suggestions on, once a week (or when you catch up a missed review) the app sends a summary of the last 7 to 14 days to <strong>Anthropic</strong>, the maker of Claude, through our server. The summary contains your task names and their small versions, their order, how many days each was done, skipped or put off and on which weekdays, the usual time you did them, which tasks are starred or optional, your daily scores, how many rough days you used and the changes you kept last week. It does not include your email, your notes or anything that identifies you.</p>
+    <p>Anthropic uses it only to write your weekly suggestions and doesn't use it to train its models. Nothing changes on your list until you keep the plan. You can turn Coach suggestions off at any time under Weekly review on the Tasks tab; the app then makes no weekly review.</p>
+    <h3>Crash reports and usage analytics</h3>
+    <p>The Next Task apps (Android, iPhone and the web app) send a crash report to <strong>Sentry</strong> when something goes wrong, and a short note to <strong>PostHog</strong> when you open a screen or do certain things, like create an account, tick a task, turn on rough day, keep a weekly plan or start buying a plan. Both are stored in the European Union, and neither keeps your IP address.</p>
+    <p>They identify you only by your account's ID number, a random code. They never include your email, the names of your tasks or your notes, and we don't record your screen or what you type. We use them to fix bugs and to see which parts of Next Task help people, not for advertising. Crash reports are kept for 90 days and usage events for 1 year.</p>
+    <h3>Buying a plan in the App Store or Google Play</h3>
+    <p>If you buy a plan in the App Store or Google Play, Apple or Google takes the payment, under their own terms and privacy policy. <strong>RevenueCat</strong> checks the purchase with them and tells us which plan you have, whether it's active and when it renews, so the same plan works on all your devices. We never see your card details. To cancel, use your Apple ID's or Google Play's subscription settings; deleting your Next Task account doesn't cancel a store subscription.</p>
     <p>We may also disclose information if the law requires it.</p>
 
     <h2>How long we keep it</h2>
     <p>We keep your data while you have an account. When you delete your account, we delete your data straight away, and any copy in our backups is gone within 30 days. See <a href="/delete-account">how to delete your account</a>.</p>
+    <p>A few records live with the services above and follow their own clocks. Crash reports are deleted after 90 days and usage events after 1 year, even if you keep your account. When you delete your account, we also delete your record at RevenueCat. Apple, Google and Stripe keep their own payment records, as the law requires.</p>
 
     <h2>Your choices and rights</h2>
     <ul>
       <li><strong>See and export your data:</strong> the app can export your history as a CSV file, or you can email us for a copy.</li>
       <li><strong>Correct it:</strong> edit your list in the app, or ask us.</li>
-      <li><strong>Delete it:</strong> in the app, go to Settings and choose Delete account, or email us.</li>
-      <li><strong>Stop sharing:</strong> remove anyone you've shared with, or disconnect an AI assistant, in the app or that assistant's settings.</li>
+      <li><strong>Delete it:</strong> in the app, go to the Tasks tab and tap Delete account under Account, or email us.</li>
+      <li><strong>Disconnect an AI assistant:</strong> remove the Next Task connector in that assistant's settings, or email us and we'll cut it off.</li>
     </ul>
     <p>Depending on where you live, you may have more rights under laws like the Australian Privacy Act or the GDPR. Email us and we'll help.</p>
 
     <h2>Security</h2>
-    <p>Data travels over encrypted connections (HTTPS). Database rules make sure each account can only read its own data and anything shared with it. No system is perfectly secure, but we work to protect your information and will tell you if a breach affects you.</p>
+    <p>Data travels over encrypted connections (HTTPS). Database rules make sure each account can only read its own data. No system is perfectly secure, but we work to protect your information and will tell you if a breach affects you.</p>
 
     <h2>Age</h2>
     <p>Next Task accounts are for people 18 and over. We don't knowingly collect information from anyone under 18. If you think someone under 18 has given us information, email us and we'll delete it.</p>
