@@ -129,3 +129,7 @@ footer a { color: var(--grey); margin-right: 18px; }
   .shots figure { scroll-snap-align: center; }
   nav.links a { margin-left: 14px; }
 }
+
+/* App store badges (launch) */
+.stores { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+.stores img { display: block; height: 44px; width: auto; }
