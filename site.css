@@ -131,5 +131,5 @@ footer a { color: var(--grey); margin-right: 18px; }
 }
 
 /* App store badges (launch) */
-.stores { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
-.stores img { display: block; height: 44px; width: auto; }
+.stores { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.stores .badge img { display: block; height: 50px; width: auto; }
