@@ -13,7 +13,7 @@ section { padding: 0 0 104px; }
 
 header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
-.brand svg { width: 36px; height: 36px; flex: none; }
+.brand img { width: 36px; height: 36px; flex: none; }
 .wordmark { font-weight: 600; font-size: 19px; }
 nav.links { display: flex; gap: 22px; }
 nav.links a { color: var(--grey); text-decoration: none; font-size: 15px; padding: 6px 0; }
