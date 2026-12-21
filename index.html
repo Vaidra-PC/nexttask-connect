@@ -8,7 +8,7 @@
 <meta property="og:title" content="Next Task: Habits on Autopilot">
 <meta property="og:description" content="We plan it. You just follow through.">
 <meta property="og:url" content="https://getnexttask.com/">
-<meta name="theme-color" content="#E4002B">
+<meta name="theme-color" content="#151A40">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
 </head>
@@ -33,39 +33,36 @@
       <a class="btn" href="/app/">Try Next Task free</a>
       <p class="note">Works in your browser on iPhone, iPad and computers. Android app coming to Google Play in January.</p>
     </div>
-    <div class="phone" aria-label="The Next Task home-screen widget showing one task">
-      <div class="widget">
-        <div class="label">Next</div>
+    <div class="stage">
+      <img class="phone" src="/img/today.webp" width="640" height="1385" alt="Next Task's Today screen: one task, a big Done button and the day's score" fetchpriority="high">
+      <div class="widget" role="img" aria-label="The home-screen widget: Walk outside, with Done and Later">
+        <div class="label">3/8 done &nbsp; ★ 1/2 &nbsp; · &nbsp; 47%</div>
+        <div class="track"><i></i></div>
         <div class="task">Walk outside</div>
-        <div class="row"><span class="done">Done</span><span class="later">Later</span></div>
-        <div class="bar"><i></i></div>
+        <div class="row"><span class="done">Done</span><span>Later</span></div>
       </div>
-      <div class="caption">One thing at a time, right on your home screen.</div>
     </div>
   </section>
 
   <section class="three">
     <div class="card">
-      <div class="dot"></div>
       <h3>One task at a time</h3>
       <p>Your home screen shows only the next thing to do. Tap done and the next one appears. No list to wade through.</p>
     </div>
     <div class="card">
-      <div class="dot amber"></div>
       <h3>A smaller version on bad days</h3>
       <p>Rough day? Each habit drops to its 5-minute version, so you keep going instead of starting over.</p>
     </div>
     <div class="card">
-      <div class="dot"></div>
       <h3>A new plan every week</h3>
       <p>Next Task looks at how your week really went and plans the next one to fit. Keep what you like and you're set.</p>
     </div>
   </section>
 
   <section class="shots" aria-label="Screens from Next Task">
-    <figure><img src="/img/today-light.jpg" width="540" height="1080" loading="lazy" alt="Today: the next task, Exercise's small version, and the day's score"><figcaption>Today: just the next thing</figcaption></figure>
-    <figure><img src="/img/rough-day-dark.jpg" width="540" height="1080" loading="lazy" alt="Rough day switched on in dark mode"><figcaption>Rough day: smaller, still counts</figcaption></figure>
-    <figure><img src="/img/review-light.jpg" width="540" height="1080" loading="lazy" alt="A weekly review suggesting Read 2 pages on weeknights, with Keep and Skip"><figcaption>Your weekly plan, ready to keep</figcaption></figure>
+    <figure><img class="phone" src="/img/today.webp" width="640" height="1385" loading="lazy" alt="Today: the next task with Done, Not now and Skip today, and the day's score"><figcaption>Today: just the next thing</figcaption></figure>
+    <figure><img class="phone" src="/img/rough-day.webp" width="640" height="1385" loading="lazy" alt="Rough day switched on: Exercise becomes 10 push-ups and still counts"><figcaption>Rough day: smaller, still counts</figcaption></figure>
+    <figure><img class="phone" src="/img/review.webp" width="640" height="1385" loading="lazy" alt="The weekly review: how the week went and up to three changes to keep or skip"><figcaption>Your weekly plan, ready to keep</figcaption></figure>
   </section>
 
   <section class="split">
@@ -82,6 +79,17 @@
     </ul>
   </section>
 
+  <section class="looks">
+    <h2>Make it yours</h2>
+    <p>Pick a style and an accent colour for the app, and another for your home-screen widget.</p>
+    <div class="fan">
+      <figure><img class="phone" src="/img/ocean.webp" width="420" height="909" loading="lazy" alt="Next Task in the Ocean style with teal"><figcaption>Ocean</figcaption></figure>
+      <figure><img class="phone" src="/img/ember.webp" width="420" height="909" loading="lazy" alt="Next Task in the Ember style with amber"><figcaption>Ember</figcaption></figure>
+      <figure><img class="phone" src="/img/graphite.webp" width="420" height="909" loading="lazy" alt="Next Task in the Graphite style with sky blue"><figcaption>Graphite</figcaption></figure>
+      <figure><img class="phone" src="/img/light.webp" width="420" height="909" loading="lazy" alt="Next Task in the Light style with red"><figcaption>Light</figcaption></figure>
+    </div>
+  </section>
+
   <section id="pricing">
     <h2 class="center">Simple pricing</h2>
     <p class="center note" style="margin-top:0">Every plan starts with a 7-day free trial. Cancel any time.</p>
@@ -90,7 +98,7 @@
         <h3>Monthly</h3>
         <div class="price">A$9.99<span>/month</span></div>
         <p>Everything in Next Task, including the weekly AI coach.</p>
-        <a class="btn plan-btn ghost" href="/app/?plan=monthly" data-plan="monthly">Start free trial</a>
+        <a class="btn ghost plan-btn" href="/app/?plan=monthly" data-plan="monthly">Start free trial</a>
       </div>
       <div class="plan best">
         <span class="tag">Save 42%</span>
@@ -104,7 +112,7 @@
         <h3>Founding member</h3>
         <div class="price">A$49.99<span>/first year</span></div>
         <p>Join in January 2027 and your first year is A$49.99. Thanks for being early.</p>
-        <a class="btn plan-btn gold" href="/app/?plan=founding" data-plan="founding">Become a founding member</a>
+        <a class="btn gold plan-btn" href="/app/?plan=founding" data-plan="founding">Become a founding member</a>
         <p class="small" id="foundingLeft" hidden></p>
       </div>
     </div>
@@ -113,7 +121,7 @@
 
   <section id="get">
     <h2>Get Next Task</h2>
-    <div class="three" style="padding-bottom:24px">
+    <div class="three">
       <div class="card">
         <h3>iPhone and iPad</h3>
         <p>Open <a href="/app/">getnexttask.com/app</a> in Safari, sign in, then tap <b>Share</b> and <b>Add to Home Screen</b>. It opens like an app.</p>
@@ -136,7 +144,7 @@
     <details><summary>Will it change my list without asking?</summary><p>No. The coach only suggests. Nothing changes until you tap Keep, and you can undo a change to your list at any time.</p></details>
     <details><summary>What's a rough day?</summary><p>Turn it on when you're tired, sick or busy. Each habit that has a small version shows that instead, like 10 push-ups instead of a full workout, and it still counts for the day.</p></details>
     <details><summary>Can I cancel?</summary><p>Yes, any time. You keep access until the end of the period you've paid for.</p></details>
-    <details><summary>Can I delete my account and data?</summary><p>Yes. the Tasks tab → Delete account in the app, or see <a href="/delete-account">how to delete your account</a>.</p></details>
+    <details><summary>Can I delete my account and data?</summary><p>Yes. In the app, open the Tasks tab and tap Delete account, or see <a href="/delete-account">how to delete your account</a>.</p></details>
   </section>
 
   <section class="band">

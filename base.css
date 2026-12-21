@@ -1,0 +1,28 @@
+/* Sora (headings) and Inter (text), served from here so no page asks Google for them. Both under the SIL Open Font License. */
+@font-face { font-family: "Sora"; font-weight: 600; font-display: swap; src: url("/fonts/Sora-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 700; font-display: swap; src: url("/fonts/Sora-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("/fonts/Inter-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("/fonts/Inter-SemiBold.woff2") format("woff2"); }
+
+/* The look of the app from 2.1: Midnight glass with Next Task red, day and night. Shared by site.css and account.css. */
+:root {
+  color-scheme: dark;
+  --bg: #06071A; --bg-top: #151A40; --ink: #F3F4FB; --grey: #C3C7E2; --line: rgba(255,255,255,.12);
+  --red: #E4002B; --bright: #FF4D63; --red-text: #FFB8C3; --gold: #E8A800; --gold-text: #FFC857;
+  --card: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.045));
+  --edge: rgba(255,255,255,.12); --shine: rgba(255,255,255,.2);
+  --soft: rgba(0,0,0,.26); --soft-fill: rgba(255,255,255,.09);
+  --glow: radial-gradient(circle min(60rem, 105vmax) at 5% 0%, rgba(108,92,255,.36), rgba(108,92,255,.126) 50%, rgba(108,92,255,0)),
+          radial-gradient(circle min(46rem, 80vmax) at 104% 42%, rgba(18,181,164,.22), rgba(18,181,164,.077) 50%, rgba(18,181,164,0)),
+          radial-gradient(circle min(50rem, 80vmax) at 10% 100%, rgba(216,69,154,.18), rgba(216,69,154,.063) 50%, rgba(216,69,154,0));
+}
+/* Phones: the lights keep to their corners, as in the app. */
+@media (max-width: 860px) { :root { --glow: radial-gradient(circle 105vw at 5% 0%, rgba(108,92,255,.36), rgba(108,92,255,.126) 50%, rgba(108,92,255,0)),
+  radial-gradient(circle 85vw at 105% 42%, rgba(18,181,164,.22), rgba(18,181,164,.077) 50%, rgba(18,181,164,0)),
+  radial-gradient(circle 95vw at 10% 98%, rgba(216,69,154,.18), rgba(216,69,154,.063) 50%, rgba(216,69,154,0)); } }
+@media (prefers-reduced-transparency: reduce) { :root { --card: #181D42; --shine: transparent; --glow: none; --bg-top: #06071A; } }
+* { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+/* The page: a gradient with three soft lights, still while the page scrolls. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--glow) no-repeat, linear-gradient(180deg, var(--bg-top), var(--bg)); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
