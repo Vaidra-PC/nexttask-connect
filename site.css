@@ -53,7 +53,7 @@ nav.links a:hover { color: var(--ink); }
 .card h3 { margin: 0 0 8px; font-size: 19px; }
 .card p { margin: 0; color: var(--grey); font-size: 16px; }
 
-.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px 44px; }
 .shots figure { margin: 0; text-align: center; }
 .shots .phone { max-width: 290px; margin: 0 auto; }
 .shots figcaption { color: var(--grey); font-size: 15px; margin-top: 20px; }
