@@ -21,7 +21,7 @@
 
   <main class="doc">
     <h1>Privacy policy</h1>
-    <p class="meta">Last updated 21 December 2026</p>
+    <p class="meta">Last updated 22 December 2026</p>
 
     <div class="box">
       <p><strong>The short version.</strong> We collect what the app needs to show you your next task and keep your history: your email, your task list and what you did each day. To fix bugs and improve the app, we also get crash reports and counts of which features are used, never with your task names, notes or email. We don't sell it, we don't show ads, and you can delete all of it from the app at any time.</p>
@@ -34,6 +34,7 @@
       <tr><th>What</th><th>Why</th></tr>
       <tr><td>Your email address and a password (stored only as a secure hash by our sign-in provider)</td><td>To create your account and sign you in on your devices</td></tr>
       <tr><td>Your task list, its order, starred tasks and earlier versions of the list</td><td>To show you the next task and let you undo changes</td></tr>
+      <tr><td>What you want to get better at (for example "Get fitter" or "Read more"), if you choose to say when you join</td><td>To suggest starting habits and make your weekly report more useful</td></tr>
       <tr><td>What you did each day: tasks marked done or later, and when</td><td>To keep your history, streaks and progress, and to plan the next week</td></tr>
       <tr><td>Crash reports: what went wrong in the app, the app version, your device model and system version, and your account's ID number (never your email)</td><td>To find and fix bugs</td></tr>
       <tr><td>Usage events: which screens you open and actions like ticking a task, turning on rough day or keeping a weekly plan, with your device model, system, language and time zone, and your account's ID number. Never the names of your tasks or your notes</td><td>To see which features help and where the app gets in the way</td></tr>
@@ -47,6 +48,7 @@
     <ul>
       <li><strong>Supabase</strong>: stores your account and data, and handles sign-in. Data may be stored outside Australia.</li>
       <li><strong>Cloudflare</strong>: runs our domain and forwards email sent to our addresses.</li>
+      <li><strong>Resend</strong>: sends our emails (confirming your account, resetting your password and, unless you turn it off, "your weekly report is ready"). It gets your email address and the email itself, never your task names, notes or scores. Data may be stored in the United States.</li>
       <li><strong>GitHub Pages</strong>: hosts this website. Like any web host, it sees your IP address when you visit.</li>
       <li><strong>Anthropic</strong>: writes your weekly coach suggestions, if Coach suggestions are on (see below).</li>
       <li><strong>Sentry</strong>: receives crash reports, stored in the European Union. They carry your account's ID number, never your email, task names or notes.</li>
@@ -56,7 +58,7 @@
       <li><strong>Payment providers</strong> (Apple, Google Play or Stripe). They handle your payment details; we never see your full card number.</li>
     </ul>
     <h3>The weekly AI coach</h3>
-    <p>If you have an account and leave Coach suggestions on, once a week (or when you catch up a missed review) the app sends a summary of the last 7 to 14 days to <strong>Anthropic</strong>, the maker of Claude, through our server. The summary contains your task names and their small versions, their order, how many days each was done, skipped or put off and on which weekdays, the usual time you did them, which tasks are starred or optional, your daily scores, how many rough days you used, the changes you kept last week and your note for the coach, if you or Claude (with your yes) left one. It does not include your email, your task notes or anything that identifies you.</p>
+    <p>If you have an account and leave Coach suggestions on, once a week (or when you catch up a missed review) the app sends a summary of the last 7 to 14 days to <strong>Anthropic</strong>, the maker of Claude, through our server. The summary contains your task names and their small versions, their order, how many days each was done, skipped or put off and on which weekdays, the usual time you did them, which tasks are starred or optional, your daily scores, how many rough days you used, the week before for comparison, your checklist items and how often each was ticked, the changes you kept last week and what they did, what you said you want to get better at when you joined, and your note for the coach, if you or Claude (with your yes) left one. It does not include your email, your task notes or anything that identifies you.</p>
     <p>Anthropic uses it only to write your weekly suggestions and doesn't use it to train its models. Nothing changes on your list until you keep the plan. You can turn Coach suggestions off at any time under Weekly review on the Tasks tab; the app then makes no weekly review.</p>
     <h3>Crash reports and usage analytics</h3>
     <p>The Next Task apps (Android, iPhone and the web app) send a crash report to <strong>Sentry</strong> when something goes wrong, and a short note to <strong>PostHog</strong> when you open a screen or do certain things, like create an account, tick a task, turn on rough day, keep a weekly plan or start buying a plan. Both are stored in the European Union, and neither keeps your IP address.</p>

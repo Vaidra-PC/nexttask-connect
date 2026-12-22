@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly report emails · Next Task</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#151A40">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/account.css">
+</head>
+<body>
+<main>
+  <img class="logo" src="/favicon.svg" width="48" height="48" alt="">
+  <section id="ask">
+    <h1>Turn off weekly report emails?</h1>
+    <p>Your report will still be in the app each week. You can turn the email back on in the Tasks tab.</p>
+    <button class="primary" type="button" id="go">Turn them off</button>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+  <section id="done" hidden>
+    <h1>They're off</h1>
+    <p>You won't get any more weekly report emails.</p>
+  </section>
+  <section id="bad" hidden>
+    <h1>That link didn't work</h1>
+    <p>In Next Task, open the Tasks tab and switch off "Email me when it's ready", or email <a href="mailto:support@getnexttask.com">support@getnexttask.com</a> and we'll do it.</p>
+  </section>
+</main>
+<script>
+  // A button, not just the link: email scanners open links by themselves.
+  const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
+  const show = (id) => { for (const s of ["ask", "done", "bad"]) $(s).hidden = s !== id; };
+  const u = q.get("u"), t = q.get("t");
+  history.replaceState(null, "", location.pathname);
+  if (!u || !t) show("bad");
+  $("go").addEventListener("click", async () => {
+    $("go").disabled = true;
+    $("err").textContent = "";
+    try {
+      const r = await fetch("https://httjuyjwkkjjpkwdefqn.supabase.co/functions/v1/report-email?" + new URLSearchParams({ u, t }), { method: "POST" });
+      if (r.ok) return show("done");
+      if (r.status === 400) return show("bad");
+      throw 0;
+    } catch { $("err").textContent = "Couldn't do it just now. Check your connection and try again."; }
+    $("go").disabled = false;
+  });
+</script>
+</body>
+</html>
