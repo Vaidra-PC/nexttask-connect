@@ -92,7 +92,7 @@
 
   <section id="pricing">
     <h2 class="center">Simple pricing</h2>
-    <p class="center note" style="margin-top:0">Every plan starts with a 7-day free trial. Cancel any time.</p>
+    <p class="center note" style="margin-top:0">Every plan starts with a 14-day free trial. Cancel any time.</p>
     <div class="plans">
       <div class="plan">
         <h3>Monthly</h3>
@@ -164,7 +164,7 @@
   </div>
 </footer>
 <script>
-// Pricing buttons: before plans open they lead to the free app; once open, straight to a 7-day trial.
+// Pricing buttons: before plans open they lead to the free app; once open, straight to a 14-day trial.
 (async () => {
   const left = document.getElementById("foundingLeft"), note = document.getElementById("pricingNote");
   const days = (d) => Math.ceil((new Date(d + "T23:59:59+11:00") - Date.now()) / 864e5);
@@ -178,7 +178,7 @@
   if (!open) {
     document.querySelectorAll(".plan-btn").forEach((a) => { a.textContent = a.dataset.plan === "founding" ? "Try free, join from 1 Jan" : "Try it free now"; });
   } else {
-    note.textContent = "7 days free, then billed in Australian dollars (GST included for Australian customers). Cancel any time.";
+    note.textContent = "14 days free, then billed in Australian dollars (GST included for Australian customers). Cancel any time.";
   }
   if (n >= 0 && n <= 31) { left.hidden = false; left.textContent = n === 0 ? "Last day for the founding price." : `Founding price ends in ${n} day${n === 1 ? "" : "s"}.`; }
   if (n < 0) { const f = document.querySelector(".plan.founding"); if (f) f.remove(); }
