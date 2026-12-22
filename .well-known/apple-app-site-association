@@ -1,0 +1,19 @@
+{
+ "applinks": {
+  "details": [
+   {
+    "appIDs": [
+     "NWJ63L9SQ2.com.vaidra.nexttask"
+    ],
+    "components": [
+     {
+      "/": "/report"
+     },
+     {
+      "/": "/next"
+     }
+    ]
+   }
+  ]
+ }
+}

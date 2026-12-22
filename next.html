@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your next task · Next Task</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#151A40">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/account.css">
+</head>
+<body>
+<main>
+  <img class="logo" src="/favicon.svg" width="48" height="48" alt="">
+  <h1>Your next task</h1>
+  <p id="say">It's waiting in Next Task.</p>
+  <p><a class="primary" id="app" href="nexttask://">Open the app</a></p>
+  <p id="web"><a href="/app/">Or see it on the web</a></p>
+</main>
+<script>
+  // Counts the tap for this email (a number per day, never who).
+  const e = new URLSearchParams(location.search).get("e");
+  if (e && /^[a-z]{1,10}\d{0,2}$/.test(e)) { try { navigator.sendBeacon("https://httjuyjwkkjjpkwdefqn.supabase.co/functions/v1/report-email?tap=" + e); } catch {} }
+  // On a computer there's no app: straight to the web app. On a phone, a tap opens the app (browsers only allow a tap).
+  if (!/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) location.replace("/app/");
+</script>
+</body>
+</html>

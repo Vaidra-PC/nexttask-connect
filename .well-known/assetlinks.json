@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.vaidra.nexttask",
+   "sha256_cert_fingerprints": [
+    "F6:A6:93:D9:F7:DE:64:6E:D5:92:05:0D:D6:2A:CA:79:00:1E:07:4A:B1:AB:B7:82:C3:5E:5D:1B:66:33:24:67"
+   ]
+  }
+ }
+]
