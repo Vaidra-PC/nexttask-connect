@@ -16,11 +16,13 @@
   <p id="say">It's waiting in Next Task.</p>
   <p><a class="primary" id="app" href="nexttask://">Open the app</a></p>
   <p id="web"><a href="/app/">Or see it on the web</a></p>
+  <p class="who" id="get">No app on this phone? <a href="https://apps.apple.com/app/id6848972680">Get it on the App Store</a>.</p>
 </main>
 <script>
   // Counts the tap for this email (a number per day, never who).
   const e = new URLSearchParams(location.search).get("e");
   if (e && /^[a-z]{1,10}\d{0,2}$/.test(e)) { try { navigator.sendBeacon("https://httjuyjwkkjjpkwdefqn.supabase.co/functions/v1/report-email?tap=" + e); } catch {} }
+  if (/Android/.test(navigator.userAgent)) document.getElementById("get").hidden = true; // until it's on Google Play
   // On a computer there's no app: straight to the web app. On a phone, a tap opens the app (browsers only allow a tap).
   if (!/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) location.replace("/app/");
 </script>
