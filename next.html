@@ -22,7 +22,7 @@
   // Counts the tap for this email (a number per day, never who).
   const e = new URLSearchParams(location.search).get("e");
   if (e && /^[a-z]{1,10}\d{0,2}$/.test(e)) { try { navigator.sendBeacon("https://httjuyjwkkjjpkwdefqn.supabase.co/functions/v1/report-email?tap=" + e); } catch {} }
-  if (/Android/.test(navigator.userAgent)) document.getElementById("get").hidden = true; // until it's on Google Play
+  if (/Android/.test(navigator.userAgent)) { const a = document.querySelector("#get a"); a.href = "https://play.google.com/store/apps/details?id=com.vaidra.nexttask"; a.textContent = "Get it on Google Play"; }
   // On a computer there's no app: straight to the web app. On a phone, a tap opens the app (browsers only allow a tap).
   if (!/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) location.replace("/app/");
 </script>

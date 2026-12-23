@@ -31,6 +31,7 @@ nav.links a:hover { color: var(--ink); }
 /* The app stores' badges, next to the web app */
 .stores { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .stores .badge img { display: block; height: 50px; width: auto; }
+.stores .badge.play img { height: 75px; margin: -12.5px -12px; } /* Google's picture has its own empty edge */
 
 .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; padding: 40px 0 112px; }
 .hero h1 { font-size: clamp(42px, 6.2vw, 70px); margin: 0 0 20px; }
