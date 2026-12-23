@@ -31,6 +31,21 @@
     <meta name="apple-mobile-web-app-title" content="Next Task">
     <link rel="manifest" href="/app/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/app/icons/180.png">
+  <script>
+    (function () {
+      function check(m) {
+        if (!/Loading module .* failed/i.test(m || "") || navigator.onLine === false) return;
+        try {
+          var last = +sessionStorage.getItem("nexttask.reloaded") || 0;
+          if (Date.now() - last < 60000) return;
+          sessionStorage.setItem("nexttask.reloaded", String(Date.now()));
+        } catch (e) { return; }
+        location.reload();
+      }
+      addEventListener("error", function (e) { check(e.message || (e.error && e.error.message)); });
+      addEventListener("unhandledrejection", function (e) { check(e.reason && (e.reason.message || String(e.reason))); });
+    })();
+    </script>
   </head>
 
   <body>
