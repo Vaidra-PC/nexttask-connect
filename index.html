@@ -101,26 +101,26 @@
     <h2 class="center">Simple pricing</h2>
     <p class="center note" style="margin-top:0">Every plan starts with a 14-day free trial. Cancel any time.</p>
     <div class="plans">
+      <div class="plan founding best">
+        <span class="tag gold">January only</span>
+        <h3>Founding member</h3>
+        <div class="price">A$49.99<span>/first year</span></div>
+        <p>Join in January 2027 and your first year is A$49.99. Thanks for being early.</p>
+        <a class="btn plan-btn" href="/app/?plan=founding" data-plan="founding">Become a founding member</a>
+        <p class="small" id="foundingLeft" hidden></p>
+      </div>
       <div class="plan">
         <h3>Monthly</h3>
         <div class="price">A$9.99<span>/month</span></div>
         <p>Everything in Next Task, including the weekly AI coach.</p>
         <a class="btn ghost plan-btn" href="/app/?plan=monthly" data-plan="monthly">Start free trial</a>
       </div>
-      <div class="plan best">
+      <div class="plan yearly">
         <span class="tag">Save 42%</span>
         <h3>Yearly</h3>
         <div class="price">A$69.99<span>/year</span></div>
         <p>The same, for about A$5.83 a month.</p>
-        <a class="btn plan-btn" href="/app/?plan=yearly" data-plan="yearly">Start free trial</a>
-      </div>
-      <div class="plan founding">
-        <span class="tag gold">January only</span>
-        <h3>Founding member</h3>
-        <div class="price">A$49.99<span>/first year</span></div>
-        <p>Join in January 2027 and your first year is A$49.99. Thanks for being early.</p>
-        <a class="btn gold plan-btn" href="/app/?plan=founding" data-plan="founding">Become a founding member</a>
-        <p class="small" id="foundingLeft" hidden></p>
+        <a class="btn ghost plan-btn" href="/app/?plan=yearly" data-plan="yearly">Start free trial</a>
       </div>
     </div>
     <p class="center note" id="pricingNote">14 days free, then billed in Australian dollars (GST included for Australian customers). Cancel any time.</p>
@@ -188,8 +188,12 @@
   } else {
     note.textContent = "14 days free, then billed in Australian dollars (GST included for Australian customers). Cancel any time.";
   }
-  if (n >= 0 && n <= 31) { left.hidden = false; left.textContent = n === 0 ? "Last day for the founding price." : `Founding price ends in ${n} day${n === 1 ? "" : "s"}.`; }
-  if (n < 0) { const f = document.querySelector(".plan.founding"); if (f) f.remove(); }
+  if (n > 0 && n <= 31) { left.hidden = false; left.textContent = n === 1 ? "Last day for the founding price." : `Founding price ends in ${n} days.`; }
+  if (n <= 0) { // the founding offer is over (from 1 February): yearly stands out again
+    document.querySelector(".plan.founding")?.remove();
+    const y = document.querySelector(".plan.yearly");
+    if (y) { y.classList.add("best"); y.querySelector(".plan-btn").classList.remove("ghost"); }
+  }
 })();
 </script>
 </body>
