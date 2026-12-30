@@ -126,3 +126,14 @@ footer a { color: var(--grey); margin-right: 18px; }
   .band { padding: 40px 24px; }
   nav.links { gap: 16px; }
 }
+
+/* Guides: articles at /guides/ */
+.guide h1 { font-size: clamp(32px, 4.6vw, 42px); margin-bottom: 12px; }
+.guide h2 { margin-bottom: .4em; }
+.guide a.card { display: block; text-decoration: none; color: var(--ink); margin: 0 0 18px; }
+.guide a.card:hover { border-color: rgba(255,255,255,.35); }
+.guide a.card h2 { margin: 0 0 8px; font-size: 21px; }
+.guide .stack td:last-child { color: var(--gold-text); }
+.guide .stack th, .guide .stack td { width: 33%; }
+.guide .try { margin-top: 48px; }
+.guide .sources { font-size: 15px; }
