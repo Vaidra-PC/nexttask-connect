@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro timer: free online focus and study timer · Next Task</title>
+<meta name="description" content="A free online Pomodoro timer: 25 minutes of focus, a 5-minute break, and a long break after four. Or set 50/10 or your own split. No sign-up.">
+<link rel="canonical" href="https://getnexttask.com/tools/pomodoro-timer">
+<meta property="og:title" content="Free Pomodoro timer">
+<meta property="og:description" content="A free online Pomodoro timer: 25 minutes of focus, a 5-minute break, and a long break after four. Or set 50/10 or your own split. No sign-up.">
+<meta property="og:url" content="https://getnexttask.com/tools/pomodoro-timer">
+<meta property="og:image" content="https://getnexttask.com/img/guides/tool-pomodoro-timer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#151A40">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+
+</head>
+<body>
+<div class="wrap narrow">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Next Task home">
+      <img src="/favicon.svg" width="48" height="48" alt="">
+      <span class="wordmark">Next Task</span>
+    </a>
+    <nav class="links"><a href="/guides/">Guides</a><a href="/tools/">Tools</a><a href="/app/">Sign in</a></nav>
+  </header>
+
+  <main class="doc guide">
+    <h1>Free Pomodoro timer</h1>
+<p>Pick one task. Work for 25 minutes, then rest for 5. After four Pomodoros, take a long break. Nothing else exists until it rings.</p>
+<div class="tool timer">
+  <label>What are you working on? <input id="what" maxlength="80" placeholder="Draft the first page"></label>
+  <div class="row" role="group" aria-label="Length"><button type="button" class="chip" data-w="25" data-b="5">Pomodoro 25 / 5</button><button type="button" class="chip" data-w="50" data-b="10">50 / 10</button><button type="button" class="chip" data-w="10" data-b="2">10 / 2</button>
+    <label class="mini">Work <input id="w" type="number" min="1" max="180" inputmode="numeric"></label><label class="mini">Break <input id="b" type="number" min="1" max="60" inputmode="numeric"></label></div>
+  <div class="phase" id="phase">Ready</div>
+  <div class="clock" id="clock" role="timer">25:00</div>
+  <p class="acts"><button type="button" class="btn" id="go">Start</button> <button type="button" class="btn ghost" id="skip">Skip to break</button> <button type="button" class="btn ghost" id="reset">Reset</button></p>
+  <p class="note" aria-live="polite" id="say">It chimes when time's up. Keep the tab open and your sound on.</p>
+  <p class="note" id="round"></p>
+  <p class="note" id="today"></p>
+</div>
+<h2>How the Pomodoro timer works</h2>
+<ol>
+<li>Write down one task and press Start.</li>
+<li>Work on only that until the timer rings, 25 minutes later. That's one Pomodoro.</li>
+<li>Take the 5-minute break. It starts by itself.</li>
+<li>After the fourth Pomodoro, the break is 15 minutes.</li>
+</ol>
+<p>New to it? Read <a href="/guides/pomodoro-technique">how the Pomodoro Technique works, and when to change it</a>.</p>
+<h2>Which length should you use?</h2>
+<table><tr><th>Right now you're</th><th>Set it to</th></tr>
+<tr><td>Dreading it</td><td>10 / 2. You only have to start. You can stop when it rings.</td></tr>
+<tr><td>Doing admin, email or reading</td><td>25 / 5, the classic Pomodoro. Short enough that checking your phone can wait.</td></tr>
+<tr><td>Writing, coding or solving problems</td><td>50 / 10. Long enough to get deep before the bell.</td></tr>
+<tr><td>Already flowing when it rings</td><td>Finish the thought, then take the break. The timer works for you.</td></tr></table>
+<h2>Three rules that make a Pomodoro work</h2>
+<ol>
+<li><strong>One task, written down.</strong> "Work on thesis" is a wish. "Write the paragraph on method" is a task.</li>
+<li><strong>Park the interruptions.</strong> When something pops up, write it on paper and go back. It'll be there at the break.</li>
+<li><strong>Take the break away from a screen.</strong> Stand up, get water, look out a window.</li>
+</ol>
+<p class="note">The Pomodoro Technique was created by Francesco Cirillo. This timer isn't connected with him or his company.</p>
+
+    <div class="box try">
+      <p><strong>About Next Task.</strong> Next Task has a focus timer built in, called Lock in. It sits on the one task you chose, and when you're done the next one is waiting.</p>
+      <p><a class="btn" href="/app/">Try it free for 14 days</a></p>
+      <p class="note">No card needed. In your browser, <a href="https://apps.apple.com/app/id6848972680">on the App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.vaidra.nexttask">on Google Play</a>.</p>
+    </div>
+
+    <h2>Guides that go with it</h2>
+    <ul><li><a href="/guides/pomodoro-technique">The Pomodoro Technique: how it works, when to change it</a></li><li><a href="/guides/how-to-focus-better">How to focus better: a 30-minute setup that lasts</a></li><li><a href="/guides/deep-work">Deep work: how to plan it in a job full of meetings</a></li></ul>
+<script>
+(() => {
+  const $ = (i) => document.getElementById(i), KEY = "nt.tool.timer", day = () => new Date().toLocaleDateString("en-CA"), title = document.title;
+  let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  let work = s.work || 25, rest = s.rest || 5, phase = "work", left = work * 60000, end = 0, tick = 0, audio = null;
+  let done = s.day === day() ? s.done || 0 : 0, mins = s.day === day() ? s.mins || 0 : 0, round = s.day === day() ? s.round || 0 : 0, long = false;
+  const SET = 4, LONG = 15, pomo = () => work === 25 && rest === 5, full = () => (phase === "work" ? work : long ? LONG : rest) * 60000;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ work, rest, day: day(), done, mins, round, what: $("what").value })); } catch {} };
+  const num = (v, max, was) => { const n = Math.round(+v); return n >= 1 && n <= max ? n : was; };
+  const show = () => {
+    const ms = end ? Math.max(0, end - Date.now()) : left, sec = Math.ceil(ms / 1000), t = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+    $("clock").textContent = t; $("phase").textContent = phase === "work" ? (end ? $("what").value.trim() || "Focus" : "Ready") : long ? "Long break" : "Break";
+    $("go").textContent = end ? "Pause" : left < full() ? "Resume" : "Start"; $("skip").textContent = phase === "work" ? "Skip to break" : "Skip the break";
+    document.title = end ? `${t} ${phase === "work" ? "Focus" : "Break"}` : title;
+    document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(+c.dataset.w === work && +c.dataset.b === rest)));
+    $("round").textContent = !pomo() ? "" : phase === "work" ? `Pomodoro ${round + 1} of ${SET}` : long ? "Four Pomodoros done. Take a proper break." : `${round} of ${SET} Pomodoros done`;
+    $("today").textContent = done ? `Today: ${done} ${done === 1 ? "session" : "sessions"}, ${mins} focused ${mins === 1 ? "minute" : "minutes"}.` : "";
+  };
+  const chime = () => { if (!audio) return; [660, 880, 1100].forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .28; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .6); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .65); }); };
+  const stop = () => { clearInterval(tick); tick = 0; end = 0; };
+  const to = (p) => { stop(); phase = p; if (p === "work") long = false; left = full(); show(); };
+  const run = () => { try { audio ??= new AudioContext(); audio.resume(); } catch {} end = Date.now() + left; tick = setInterval(step, 250); show(); };
+  const step = () => { if (Date.now() < end) return show(); chime(); if (phase === "work") { done++; mins += work; if (pomo()) { round = (round + 1) % SET; long = round === 0; } save(); to("rest"); $("say").textContent = "Time. Take your break, you earned it."; run(); } else { to("work"); $("say").textContent = "Break's over. Press start when you're ready."; } };
+  $("go").onclick = () => { if (end) { left = Math.max(0, end - Date.now()); stop(); show(); } else { $("say").textContent = phase === "work" ? "One thing. Go." : "Enjoy the break."; save(); run(); } };
+  $("skip").onclick = () => to(phase === "work" ? "rest" : "work"); $("reset").onclick = () => to("work");
+  const set = (w, b) => { if (w !== work || b !== rest) round = 0; work = w; rest = b; $("w").value = w; $("b").value = b; save(); to("work"); };
+  document.querySelectorAll(".chip").forEach((c) => { c.onclick = () => set(+c.dataset.w, +c.dataset.b); });
+  $("w").onchange = (e) => set(num(e.target.value, 180, work), rest); $("b").onchange = (e) => set(work, num(e.target.value, 60, rest));
+  $("what").value = s.what || ""; $("what").onchange = save; document.addEventListener("visibilitychange", () => { if (end) step(); });
+  $("w").value = work; $("b").value = rest; show();
+})();
+</script>
+  </main>
+</div>
+<footer>
+  <div class="wrap narrow">
+    <a href="/">Home</a>
+    <a href="/guides/">Guides</a>
+    <a href="/tools/">Free tools</a>
+    <a href="/privacy">Privacy policy</a>
+    <a href="/terms">Terms</a>
+    <p>&copy; 2027 Vaidra Pty Ltd, Australia.</p>
+  </div>
+</footer>
+</body>
+</html>

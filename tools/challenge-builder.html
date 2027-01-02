@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Challenge builder: your own 30- or 75-day challenge · Next Task</title>
+<meta name="description" content="Pick your days, your daily rules and a smaller version of each for bad days. Tick it off here or print it. Free, no sign-up.">
+<link rel="canonical" href="https://getnexttask.com/tools/challenge-builder">
+<meta property="og:title" content="Challenge builder: make your own 30- or 75-day challenge">
+<meta property="og:description" content="Pick your days, your daily rules and a smaller version of each for bad days. Tick it off here or print it. Free, no sign-up.">
+<meta property="og:url" content="https://getnexttask.com/tools/challenge-builder">
+<meta property="og:image" content="https://getnexttask.com/img/guides/tool-challenge-builder.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#151A40">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+
+</head>
+<body>
+<div class="wrap narrow">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Next Task home">
+      <img src="/favicon.svg" width="48" height="48" alt="">
+      <span class="wordmark">Next Task</span>
+    </a>
+    <nav class="links"><a href="/guides/">Guides</a><a href="/tools/">Tools</a><a href="/app/">Sign in</a></nav>
+  </header>
+
+  <main class="doc guide">
+    <h1>Challenge builder: make your own 30- or 75-day challenge</h1>
+<p>The best challenge is the one you finish. Choose how long, choose up to six daily rules, and decide right now what counts on a terrible day.</p>
+<form class="tool" id="f">
+  <div class="row"><label>Name <input id="name" maxlength="40"></label><label>Days <select id="days"><option>14</option><option>21</option><option>30</option><option>45</option><option>60</option><option>75</option><option>100</option></select></label><label>First day <input type="date" id="start" required></label></div>
+  <p class="acts" aria-label="Start from an idea"><button type="button" class="chip" data-set="work">Get more done</button><button type="button" class="chip" data-set="study">Study every day</button><button type="button" class="chip" data-set="body">Feel stronger</button><button type="button" class="chip" data-set="calm">Calmer evenings</button></p>
+  <div id="rows"></div>
+  <p class="acts"><button type="button" class="btn ghost" id="add">Add a rule</button></p>
+  <label>If you miss a day <select id="miss"><option value="go">Keep going. The next day is what counts</option><option value="add">Add one day to the end</option></select></label>
+  <p class="acts"><button type="submit" class="btn">Print it</button> <button type="button" class="btn ghost" id="clear">Clear my ticks</button></p>
+  <p class="note">Tap a day below when every rule is done, full size or small. It's kept in this browser only, so print it or use an app if you want it on your phone too.</p>
+</form>
+<div class="sheet" id="sheet"></div>
+<h2>Rules worth choosing</h2>
+<ul>
+<li><strong>You can do it on your worst Tuesday.</strong> If it only works on a good day, it's a goal, not a rule.</li>
+<li><strong>You can tell if it's done.</strong> "Eat better" can't be ticked. "Cook dinner at home" can.</li>
+<li><strong>Three beats six.</strong> Every rule you add is one more way to miss the day.</li>
+<li><strong>Rest is a rule too.</strong> If a rule is physical, make the small version a real rest, like stretching or an easy walk.</li>
+</ul>
+<p class="note">New to exercise, pregnant, injured, or living with a health condition? Check with a doctor before you start a physical challenge. Skip food rules altogether if eating has been a struggle for you.</p>
+
+    <div class="box try">
+      <p><strong>About Next Task.</strong> Built your challenge? Put the same rules in Next Task and it hands them to you one at a time, every day, with the bad-day version ready when you need it.</p>
+      <p><a class="btn" href="/app/">Try it free for 14 days</a></p>
+      <p class="note">No card needed. In your browser, <a href="https://apps.apple.com/app/id6848972680">on the App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.vaidra.nexttask">on Google Play</a>.</p>
+    </div>
+
+    <h2>Guides that go with it</h2>
+    <ul><li><a href="/guides/30-day-challenge-ideas">30-day challenge ideas, sorted by result, with minutes a day</a></li><li><a href="/guides/75-soft-challenge">75 Soft challenge: the rules, the versions, and a plan</a></li><li><a href="/guides/how-to-be-consistent">How to be consistent when motivation comes and goes</a></li></ul>
+<script>
+(() => {
+  const $ = (i) => document.getElementById(i), KEY = "nt.tool.challenge", MAX = 6;
+  const SETS = {
+    work: ["30 days of first things first", 30, [["Top task before email", "Ten minutes on it"], ["One hour with my phone in another room", "20 minutes"], ["Name tomorrow's top task at night", "Write one word for it"]]],
+    study: ["30 days of showing up to study", 30, [["45 minutes of study", "Five questions from memory"], ["Phone away while I study", "Phone face down"], ["Write what I'll study tomorrow", "Leave the book open at the page"]]],
+    body: ["30 days stronger", 30, [["30-minute walk or workout", "Walk for 5 minutes, or stretch"], ["Water bottle filled by 9 a.m.", "One glass"], ["Lights out by 10:30 p.m.", "Phone out of the bedroom"]]],
+    calm: ["21 calmer evenings", 21, [["Screens off at 9:30 p.m.", "No phone in bed"], ["Read 10 pages", "One page"], ["Write down three things that went right", "One thing"]]] };
+  const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`, copy = (o) => JSON.parse(JSON.stringify(o));
+  let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  const fresh = (k) => ({ name: SETS[k][0], days: SETS[k][1], rows: copy(SETS[k][2]), start: d?.start || iso(new Date()), miss: d?.miss || "go", ticks: [] });
+  if (!d || !Array.isArray(d.rows) || !Array.isArray(d.ticks)) d = fresh("work");
+  const el = (t, text, cls) => { const e = document.createElement(t); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+  function rows() {
+    $("rows").replaceChildren(...d.rows.map((r, i) => {
+      const box = el("div", undefined, "row habit");
+      ["Rule", "Small version"].forEach((name, k) => { const l = el("label", name + " " + (i + 1) + " "), n = el("input"); n.maxLength = 50; n.value = r[k]; n.placeholder = k ? "For a bad day" : "Every day I will…"; n.oninput = () => { r[k] = n.value; draw(); }; l.append(n); box.append(l); });
+      const x = el("button", "Remove", "x"); x.type = "button"; x.setAttribute("aria-label", "Remove rule " + (i + 1)); x.onclick = () => { d.rows.splice(i, 1); if (!d.rows.length) d.rows.push(["", ""]); rows(); draw(); }; box.append(x); return box;
+    })); $("add").disabled = d.rows.length >= MAX;
+  }
+  function fill() { $("name").value = d.name; $("days").value = d.days; $("start").value = d.start; $("miss").value = d.miss; rows(); draw(); }
+  function draw() {
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+    const [y, m, dd] = d.start.split("-").map(Number), at = (i) => new Date(y, m - 1, dd + i), fmt = (x, o) => x.toLocaleDateString("en-US", o), today = iso(new Date());
+    const missed = d.miss === "add" ? Array.from({ length: d.days }, (_, i) => i).filter((i) => !d.ticks.includes(i) && iso(at(i)) < today).length : 0, n = d.days + Math.min(missed, d.days);
+    d.ticks = d.ticks.filter((i) => i < n);
+    const ul = el("ul"); d.rows.filter((r) => r[0].trim()).forEach((r) => { const li = el("li"); li.append(el("b", r[0])); if (r[1].trim()) li.append(" (bad day: " + r[1] + ")"); ul.append(li); });
+    const grid = el("div", undefined, "grid");
+    for (let i = 0; i < n; i++) { const b = el("button"), on = d.ticks.includes(i); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.append(el("b", i + 1), el("small", fmt(at(i), { month: "short", day: "numeric" }))); b.setAttribute("aria-label", `Day ${i + 1}, ${fmt(at(i), { month: "long", day: "numeric" })}`); b.onclick = () => { d.ticks = on ? d.ticks.filter((x) => x !== i) : [...d.ticks, i]; draw(); $("sheet").querySelectorAll(".grid button")[i]?.focus(); }; grid.append(b); }
+    $("sheet").replaceChildren(el("h3", d.name || "My challenge"), el("p", `${fmt(at(0), { month: "long", day: "numeric" })} to ${fmt(at(n - 1), { month: "long", day: "numeric", year: "numeric" })}. ${d.ticks.length} of ${d.days} days kept.${missed ? ` ${missed} added for missed days.` : ""}`), ul, grid, el("p", "Made with getnexttask.com"));
+  }
+  const page = el("style", "@page { size: portrait; margin: 14mm; }"); document.head.append(page);
+  $("name").oninput = (e) => { d.name = e.target.value; draw(); }; $("days").onchange = (e) => { d.days = +e.target.value; draw(); }; $("start").onchange = (e) => { if (e.target.value) { d.start = e.target.value; draw(); } }; $("miss").onchange = (e) => { d.miss = e.target.value; draw(); };
+  document.querySelectorAll(".chip").forEach((c) => { c.onclick = () => { if (d.ticks.length && !confirm("Start a new challenge? Your ticks will be cleared.")) return; d = fresh(c.dataset.set); fill(); }; });
+  $("add").onclick = () => { if (d.rows.length < MAX) { d.rows.push(["", ""]); rows(); draw(); $("rows").lastChild.querySelector("input").focus(); } };
+  $("clear").onclick = () => { if (!d.ticks.length || confirm("Clear every tick?")) { d.ticks = []; draw(); } };
+  $("f").onsubmit = (e) => { e.preventDefault(); window.print(); };
+  fill();
+})();
+</script>
+  </main>
+</div>
+<footer>
+  <div class="wrap narrow">
+    <a href="/">Home</a>
+    <a href="/guides/">Guides</a>
+    <a href="/tools/">Free tools</a>
+    <a href="/privacy">Privacy policy</a>
+    <a href="/terms">Terms</a>
+    <p>&copy; 2027 Vaidra Pty Ltd, Australia.</p>
+  </div>
+</footer>
+</body>
+</html>

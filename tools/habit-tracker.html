@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free printable habit tracker for any month · Next Task</title>
+<meta name="description" content="Type your habits, pick a month and print. Each habit gets a smaller version for bad days. Free, no sign-up, and nothing leaves your device.">
+<link rel="canonical" href="https://getnexttask.com/tools/habit-tracker">
+<meta property="og:title" content="Free printable habit tracker">
+<meta property="og:description" content="Type your habits, pick a month and print. Each habit gets a smaller version for bad days. Free, no sign-up, and nothing leaves your device.">
+<meta property="og:url" content="https://getnexttask.com/tools/habit-tracker">
+<meta property="og:image" content="https://getnexttask.com/img/guides/tool-habit-tracker.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#151A40">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+
+</head>
+<body>
+<div class="wrap narrow">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Next Task home">
+      <img src="/favicon.svg" width="48" height="48" alt="">
+      <span class="wordmark">Next Task</span>
+    </a>
+    <nav class="links"><a href="/guides/">Guides</a><a href="/tools/">Tools</a><a href="/app/">Sign in</a></nav>
+  </header>
+
+  <main class="doc guide">
+    <h1>Free printable habit tracker</h1>
+<p>Pick three to five habits you can really keep. Next to each one, write the smallest version that still counts, for the days that fall apart.</p>
+<form class="tool" id="f">
+  <div class="row"><label>Month <input type="month" id="month" required></label><label>Paper <select id="paper"><option value="letter">US Letter</option><option value="A4">A4</option></select></label><label>Week starts <select id="ws"><option value="0">Sunday</option><option value="1">Monday</option></select></label></div>
+  <div id="rows"></div>
+  <p class="acts"><button type="button" class="btn ghost" id="add">Add a habit</button> <button type="submit" class="btn">Print or save as PDF</button></p>
+  <p class="note">To get a PDF, choose "Save as PDF" in the print window. What you type is kept in this browser only.</p>
+</form>
+<div class="sheet" id="sheet" aria-label="Your habit tracker"></div>
+<h2>How to use it so it works</h2>
+<ol>
+<li><strong>Put it where the habit happens.</strong> By the coffee maker, on the bathroom mirror, next to the running shoes.</li>
+<li><strong>Mark it right after you do it.</strong> Put an X for the full version and a dot for the small one. Both count.</li>
+<li><strong>Leave misses blank.</strong> A blank square is information. Two in a row means the habit is too big or at the wrong time, so shrink it or move it.</li>
+<li><strong>Read it on Sunday.</strong> Look for the weekday that keeps going wrong, and change one thing.</li>
+</ol>
+<h2>Not sure what to track?</h2>
+<table><tr><th>You want to</th><th>Track this</th><th>Small version</th></tr>
+<tr><td>Get fitter</td><td>20-minute walk</td><td>Walk to the corner</td></tr>
+<tr><td>Get more done</td><td>Top task before email</td><td>Ten minutes on it</td></tr>
+<tr><td>Study every day</td><td>45 minutes, phone away</td><td>Five questions from memory</td></tr>
+<tr><td>Sleep better</td><td>In bed by 10:30 p.m.</td><td>Phone out of the bedroom</td></tr>
+<tr><td>Read more</td><td>10 pages</td><td>One page</td></tr></table>
+
+    <div class="box try">
+      <p><strong>About Next Task.</strong> Paper is great until you leave it on the fridge. Next Task keeps the same record on your phone, shows you one habit at a time, and swaps in the smaller version when the day goes wrong.</p>
+      <p><a class="btn" href="/app/">Try it free for 14 days</a></p>
+      <p class="note">No card needed. In your browser, <a href="https://apps.apple.com/app/id6848972680">on the App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.vaidra.nexttask">on Google Play</a>.</p>
+    </div>
+
+    <h2>Guides that go with it</h2>
+    <ul><li><a href="/guides/how-to-build-good-habits">How to build good habits: a six-week starter plan</a></li><li><a href="/guides/daily-habits">30 daily habits worth tracking, and how to choose 3</a></li><li><a href="/guides/missed-a-day-of-a-habit">Missed a day of a habit? What to do next</a></li></ul>
+<script>
+(() => {
+  const $ = (i) => document.getElementById(i), KEY = "nt.tool.habits", MAX = 10;
+  let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  const now = new Date();
+  if (!d || !Array.isArray(d.rows)) d = { paper: "letter", ws: 0, rows: [["Top task before email", "Ten minutes on it"], ["20-minute walk", "Walk to the corner"], ["Read 10 pages", "One page"], ["", ""]] };
+  $("month").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; $("paper").value = d.paper; $("ws").value = d.ws;
+  const el = (t, text, cls) => { const e = document.createElement(t); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+  function rows() {
+    $("rows").replaceChildren(...d.rows.map((r, i) => {
+      const box = el("div", undefined, "row habit");
+      ["Habit", "Small version"].forEach((name, k) => { const l = el("label", name + " " + (i + 1) + " "), n = el("input"); n.maxLength = 40; n.value = r[k]; n.placeholder = k ? "For a bad day" : "What you'll do"; n.oninput = () => { r[k] = n.value; draw(); }; l.append(n); box.append(l); });
+      const x = el("button", "Remove", "x"); x.type = "button"; x.setAttribute("aria-label", "Remove habit " + (i + 1)); x.onclick = () => { d.rows.splice(i, 1); if (!d.rows.length) d.rows.push(["", ""]); rows(); draw(); }; box.append(x); return box;
+    })); $("add").disabled = d.rows.length >= MAX;
+  }
+  function draw() {
+    save(); const [y, m] = ($("month").value || "2027-01").split("-").map(Number), n = new Date(y, m, 0).getDate(), t = el("table"), head = el("tr"), days = el("tr");
+    head.append(el("th", "Habit")); days.append(el("td", ""));
+    for (let i = 1; i <= n; i++) { const w = new Date(y, m - 1, i).getDay(), c = w === +d.ws ? "wk" : ""; head.append(el("th", i, c)); days.append(el("td", "SMTWTFS"[w], c)); }
+    t.append(head, days);
+    const list = d.rows.filter((r) => r[0].trim() || r[1].trim()); if (!list.length) list.push(["", ""], ["", ""], ["", ""]);
+    for (const r of list) { const tr = el("tr"), a = el("td"); a.append(el("b", r[0] || " ")); if (r[1]) a.append(el("small", "Bad day: " + r[1])); tr.append(a); for (let i = 1; i <= n; i++) tr.append(el("td", "", new Date(y, m - 1, i).getDay() === +d.ws ? "wk" : "")); t.append(tr); }
+    const wrap = el("div", undefined, "scroll"); wrap.append(t);
+    $("sheet").replaceChildren(el("h3", new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" })), wrap, el("p", "X = did it   ·   dot = small version   ·   blank = missed. Made with getnexttask.com"));
+    $("page").textContent = `@page { size: ${d.paper} landscape; margin: 12mm; }`;
+  }
+  const page = el("style"); page.id = "page"; document.head.append(page);
+  $("month").oninput = draw; $("paper").onchange = (e) => { d.paper = e.target.value; draw(); }; $("ws").onchange = (e) => { d.ws = +e.target.value; draw(); };
+  $("add").onclick = () => { if (d.rows.length < MAX) { d.rows.push(["", ""]); rows(); $("rows").lastChild.querySelector("input").focus(); draw(); } };
+  $("f").onsubmit = (e) => { e.preventDefault(); draw(); window.print(); };
+  rows(); draw();
+})();
+</script>
+  </main>
+</div>
+<footer>
+  <div class="wrap narrow">
+    <a href="/">Home</a>
+    <a href="/guides/">Guides</a>
+    <a href="/tools/">Free tools</a>
+    <a href="/privacy">Privacy policy</a>
+    <a href="/terms">Terms</a>
+    <p>&copy; 2027 Vaidra Pty Ltd, Australia.</p>
+  </div>
+</footer>
+</body>
+</html>
